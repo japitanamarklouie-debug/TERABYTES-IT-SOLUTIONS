@@ -241,9 +241,8 @@
         }
 
         .qr-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            display: flex;
+            justify-content: center;
             margin-top: 15px;
         }
 
@@ -252,6 +251,7 @@
             flex-direction: column;
             align-items: center;
             width: 100%;
+            max-width: 280px;
         }
 
         .qr-container {
@@ -416,7 +416,7 @@
         }
 
         @media (max-width: 480px) {
-            .qr-grid { grid-template-columns: 1fr; gap: 30px; }
+            .qr-grid { gap: 30px; }
             .qr-container { max-width: 280px; margin-left: auto; margin-right: auto; }
         }
     </style>
@@ -465,19 +465,6 @@
                         <div>0964 092 ****</div>
                     </div>
                     <a href="regina-qr.jpg" download="Regina_GCash_QR.jpg" class="btn-download">
-                        📥 Save QR
-                    </a>
-                </div>
-
-                <div class="qr-card">
-                    <div class="qr-container">
-                        <img src="kram-qr.jpg" alt="Kram GCash QR">
-                    </div>
-                    <div class="account-details">
-                        <div class="acc-name">MA*K LO**E J.</div>
-                        <div>+63 952 445 ****</div>
-                    </div>
-                    <a href="kram-qr.jpg" download="Kram_GCash_QR.jpg" class="btn-download">
                         📥 Save QR
                     </a>
                 </div>
