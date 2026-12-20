@@ -1,303 +1,498 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Payment Reminder | DATATREND (DTICS)</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Reminder - DATATREND Internet Communication Services (DTICS)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #090e17;
+            --bg-card: #151e2e;
+            --bg-qr: #1e293b;
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --accent-green: #10b981;
+            --accent-green-glow: rgba(16, 185, 129, 0.2);
+            --accent-blue: #38bdf8;
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --border-line: #334155;
+            --card-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            --scanner-line: #10b981;
+            --scanner-glow: rgba(16, 185, 129, 0.8);
+            --scanner-track: rgba(16, 185, 129, 0.15);
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(135deg, #0b2240 0%, #103766 60%, #0077b6 100%);
-      color: #1e293b;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
+        body.light-mode {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-qr: #f1f5f9;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --accent-green: #059669;
+            --accent-green-glow: rgba(5, 150, 105, 0.15);
+            --accent-blue: #0284c7;
+            --danger: #dc2626;
+            --danger-bg: rgba(220, 38, 38, 0.1);
+            --border-line: #e2e8f0;
+            --card-shadow: 0 15px 35px rgba(148, 163, 184, 0.2);
+            --scanner-line: #059669;
+            --scanner-glow: rgba(5, 150, 105, 0.8);
+            --scanner-track: rgba(5, 150, 105, 0.15);
+        }
 
-    .card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 460px;
-      border-radius: 18px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
-      overflow: hidden;
-      border-top: 6px solid #00a0df;
-    }
+        *, *::before, *::after {
+            box-sizing: border-box;
+            transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
 
-    .header {
-      text-align: center;
-      padding: 24px 20px 14px;
-      background: #ffffff;
-    }
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(var(--border-line) 1px, transparent 1px);
+            background-size: 30px 30px;
+            background-position: center center;
+            overflow-x: hidden;
+        }
 
-    .logo {
-      max-width: 220px;
-      width: 100%;
-      height: auto;
-      display: block;
-      margin: 0 auto 12px;
-    }
+        .wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-line);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 520px; 
+            padding: 40px 25px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            border-top: 4px solid var(--accent-green);
+            
+            opacity: 0;
+            transform: translateY(40px);
+            animation: 
+                slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards, 
+                floatCard 6s ease-in-out infinite 0.8s;
+        }
 
-    .status-badge {
-      display: inline-block;
-      background: #fef2f2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
+        .theme-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-qr);
+            border: 1px solid var(--border-line);
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            z-index: 10;
+        }
 
-    .content {
-      padding: 10px 24px 24px;
-    }
+        .theme-switch:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            transform: rotate(15deg) scale(1.1);
+        }
 
-    h1 {
-      font-size: 20px;
-      color: #0b2240;
-      text-align: center;
-      margin-bottom: 10px;
-      line-height: 1.3;
-    }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
 
-    .message {
-      font-size: 14px;
-      color: #475569;
-      text-align: center;
-      line-height: 1.55;
-      margin-bottom: 20px;
-    }
+        .header-logo {
+            width: calc(100% + 50px);
+            max-width: none;
+            height: auto;
+            margin: -40px -25px 20px -25px;
+            border-radius: 8px 8px 0 0;
+            display: block;
+            border-bottom: 3px solid var(--accent-green);
+        }
 
-    .payment-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
+        .brand-name {
+            font-family: 'Fira Code', monospace;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin: 0;
+            letter-spacing: -1px;
+            animation: neonPulse 2s infinite alternate;
+        }
 
-    .payment-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #0b2240;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+        .brand-sub {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
 
-    .method {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+        .section-title {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
 
-    .method:last-child {
-      margin-bottom: 0;
-    }
+        .section-title::before, .section-title::after {
+            content: "";
+            height: 1px;
+            width: 30px;
+            background: var(--border-line);
+        }
 
-    .method-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #0082c8;
-      margin-bottom: 2px;
-    }
+        .info-box {
+            background: var(--bg-qr);
+            border: 1px solid var(--border-line);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
 
-    .method-label.maya {
-      color: #00b14f;
-    }
+        .date-icon {
+            background: var(--accent-green-glow);
+            color: var(--accent-green);
+            min-width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', monospace;
+            border: 1px solid var(--accent-green);
+        }
 
-    .method-number {
-      font-size: 16px;
-      font-weight: 700;
-      color: #0f172a;
-      letter-spacing: 0.4px;
-    }
+        .date-icon .day { font-size: 1.5rem; font-weight: 700; line-height: 1; }
+        .date-icon .mth { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
 
-    .method-name {
-      font-size: 12px;
-      color: #64748b;
-    }
+        .info-text {
+            font-size: 1rem;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
 
-    .copy-btn {
-      background: #0b2240;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s;
-    }
+        .info-text b { color: var(--accent-green); }
 
-    .copy-btn:active {
-      transform: scale(0.97);
-    }
+        .warning-box {
+            background: var(--danger-bg);
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            animation: warningPulse 3s infinite;
+        }
 
-    .copy-btn.copied {
-      background: #16a34a;
-    }
+        .warning-box-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
 
-    .steps {
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-    }
+        .warning-box strong {
+            color: var(--danger);
+            font-size: 0.95rem;
+            font-family: 'Fira Code', monospace;
+        }
 
-    .steps-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #c2410c;
-      margin-bottom: 8px;
-    }
+        .bell-icon {
+            display: inline-block;
+            font-size: 1.1rem;
+            animation: bellShake 1.2s ease-in-out infinite;
+            transform-origin: top center;
+        }
 
-    .steps ol {
-      padding-left: 18px;
-      font-size: 13px;
-      color: #7c2d12;
-      line-height: 1.6;
-    }
+        .warning-box p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
 
-    .contact-box {
-      text-align: center;
-      font-size: 13px;
-      color: #475569;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
-      line-height: 1.6;
-    }
+        .payment-section {
+            background: var(--bg-qr);
+            border: 1px dashed var(--border-line);
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+        }
 
-    .contact-box strong {
-      color: #0b2240;
-    }
+        .qr-grid {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+        }
 
-    .footer {
-      background: #f1f5f9;
-      text-align: center;
-      padding: 12px 16px;
-      font-size: 11px;
-      color: #64748b;
-    }
-  </style>
+        .qr-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .qr-container {
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid var(--accent-green);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .qr-container::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--scanner-line);
+            box-shadow: 0 0 10px 2px var(--scanner-glow), 0 0 20px var(--scanner-track);
+            z-index: 5;
+            animation: scanLineSmooth 2.5s ease-in-out infinite alternate;
+        }
+
+        .qr-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 4px;
+        }
+
+        .account-details {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            line-height: 1.4;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .account-details .acc-name {
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .btn-download {
+            background: var(--bg-card);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-download:hover {
+            background: var(--accent-green);
+            color: #ffffff;
+            box-shadow: 0 0 15px var(--accent-green-glow);
+            transform: translateY(-2px);
+        }
+        
+        body.light-mode .btn-download { background: #ffffff; }
+        body.light-mode .btn-download:hover { background: var(--accent-green); color: #ffffff; }
+
+        .footer {
+            margin-top: 35px;
+            text-align: center;
+            font-size: 1rem;
+            color: var(--text-sub);
+            line-height: 1.6;
+        }
+
+        .fb-label {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            margin-top: 15px;
+            margin-bottom: -2px;
+            opacity: 0.9;
+        }
+
+        .footer-link {
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px 0;
+        }
+
+        .footer-link span {
+            color: var(--accent-blue);
+            font-weight: 700;
+            font-size: 1.15rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .footer-link:hover span {
+            color: var(--accent-green);
+            text-shadow: 0 0 15px var(--accent-green-glow);
+            transform: scale(1.05);
+        }
+
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatCard {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes neonPulse {
+            from { text-shadow: 0 0 5px var(--accent-green-glow); }
+            to { text-shadow: 0 0 15px var(--accent-green), 0 0 25px rgba(16, 185, 129, 0.4); }
+        }
+
+        @keyframes warningPulse {
+            0% { box-shadow: 0 0 0px var(--danger-bg); }
+            50% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.2); }
+            100% { box-shadow: 0 0 0px var(--danger-bg); }
+        }
+
+        @keyframes scanLineSmooth {
+            0% { top: 2%; opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { top: 95%; opacity: 0.4; }
+        }
+
+        @keyframes bellShake {
+            0% { transform: rotate(0deg); }
+            15% { transform: rotate(14deg); }
+            30% { transform: rotate(-14deg); }
+            45% { transform: rotate(10deg); }
+            60% { transform: rotate(-10deg); }
+            75% { transform: rotate(4deg); }
+            85% { transform: rotate(-4deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @media (max-width: 480px) {
+            .qr-grid { gap: 30px; }
+            .qr-container { max-width: 280px; margin-left: auto; margin-right: auto; }
+        }
+    </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <img src="dtics-logo.jpeg" alt="DATATREND Internet Communication Services (DTICS)" class="logo">
-      <div class="status-badge">Temporary Service Interruption</div>
-    </div>
 
-    <div class="content">
-      <h1>Internet Account Notice</h1>
-      <p class="message">
-        Maayong adlaw! Ang imong internet connection temporaryong naputol tungod sa wala pa nabayran nga monthly bill. Palihog bayri ang imong balanse aron mabalik dayon ang imong serbisyo.
-      </p>
+    <div class="wrapper">
+        <button class="theme-switch" id="toggleTheme" title="Toggle Light/Dark Mode">☀️</button>
 
-      <div class="payment-box">
-        <div class="payment-title">Payment Channels</div>
-
-        <div class="method">
-          <div>
-            <div class="method-label">GCash</div>
-            <div class="method-number" id="gcash-num">[GCASH_NUMBER]</div>
-            <div class="method-name">Account Name: [ACCOUNT_NAME]</div>
-          </div>
-          <button class="copy-btn" onclick="copyText('gcash-num', this)">Copy</button>
+        <div class="header">
+            <img src="dtics-logo.jpeg" alt="DATATREND Internet Communication Services (DTICS) Logo" class="header-logo">
+            <h1 class="brand-name">DATATREND</h1>
+            <div class="brand-sub">INTERNET COMMUNICATION SERVICES (DTICS)</div>
         </div>
 
-        <div class="method">
-          <div>
-            <div class="method-label maya">Maya</div>
-            <div class="method-number" id="maya-num">[MAYA_NUMBER]</div>
-            <div class="method-name">Account Name: [ACCOUNT_NAME]</div>
-          </div>
-          <button class="copy-btn" onclick="copyText('maya-num', this)">Copy</button>
+        <div class="section-title">Billing Statement</div>
+
+        <div class="info-box">
+            <div class="date-icon">
+                <span class="day">28</span>
+                <span class="mth">Due</span>
+            </div>
+            <div class="info-text">
+                Your internet subscription is due every <b>28th</b> of the month. Kindly settle your account on or before the <b>3rd</b>.
+            </div>
         </div>
-      </div>
 
-      <div class="steps">
-        <div class="steps-title">Unsaon Pagpa-Reconnect:</div>
-        <ol>
-          <li>I-send ang imong bayad pinaagi sa GCash, Maya, o direkta sa among office/collector.</li>
-          <li>I-send ang screenshot sa resibo uban sa imong <strong>Account Name / Full Name</strong>.</li>
-          <li>Human ma-verify, awtomatikong mabalik ang imong internet sulod sa <strong>5 ka minuto</strong>.</li>
-        </ol>
-      </div>
+        <div class="warning-box">
+            <div class="warning-box-header">
+                <span class="bell-icon">🔔</span>
+                <strong>[!] SYSTEM CUT-OFF: 3RD</strong>
+            </div>
+            <p>Automated disconnection will be triggered for accounts with unpaid balances after the 3rd of the following month.</p>
+        </div>
 
-      <div class="contact-box">
-        Need help or already paid?<br>
-        Call / Text: <strong>[CONTACT_NUMBER]</strong><br>
-        FB Page / Messenger: <strong>[FB_PAGE_NAME]</strong>
-      </div>
+        <div class="payment-section">
+            <div class="section-title" style="font-size: 0.95rem;">Scan to Pay (GCash)</div>
+            
+            <div class="qr-grid">
+                <div class="qr-card">
+                    <div class="qr-container">
+                        <img src="regina-qr.jpg" alt="Regina GCash QR">
+                    </div>
+                    <div class="account-details">
+                        <div class="acc-name">RE***A J.</div>
+                        <div>0964 092 ****</div>
+                    </div>
+                    <a href="regina-qr.jpg" download="Regina_GCash_QR.jpg" class="btn-download">
+                        📥 Save QR
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            Thank you for choosing <br>
+            
+            <div class="fb-label">FACEBOOK PAGE</div>
+            <a href="https://www.facebook.com/share/14s4ZhMN7N5/" target="_blank" class="footer-link">
+                <span>DATATREND INTERNET COMMUNICATION SERVICES (DTICS)</span>
+            </a><br>
+            Fast. Secure. Reliable.
+        </div>
     </div>
 
-    <div class="footer">
-      &copy; 2026 DATATREND Internet Communication Services (DTICS) &bull; All Rights Reserved
-    </div>
-  </div>
-
-  <script>
-    function copyText(elementId, btn) {
-      var text = document.getElementById(elementId).innerText.trim();
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(function () {
-          showCopied(btn);
-        }).catch(function () {
-          fallbackCopy(text, btn);
+    <script>
+        const btn = document.getElementById('toggleTheme');
+        btn.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            if(document.body.classList.contains('light-mode')) {
+                btn.textContent = '🌙';
+            } else {
+                btn.textContent = '☀️';
+            }
         });
-      } else {
-        fallbackCopy(text, btn);
-      }
-    }
-
-    function fallbackCopy(text, btn) {
-      var tempInput = document.createElement("textarea");
-      tempInput.value = text;
-      tempInput.style.position = "fixed";
-      tempInput.style.opacity = "0";
-      document.body.appendChild(tempInput);
-      tempInput.focus();
-      tempInput.select();
-      try {
-        document.execCommand("copy");
-        showCopied(btn);
-      } catch (e) {}
-      document.body.removeChild(tempInput);
-    }
-
-    function showCopied(btn) {
-      var original = btn.innerText;
-      btn.innerText = "Copied!";
-      btn.classList.add("copied");
-      setTimeout(function () {
-        btn.innerText = original;
-        btn.classList.remove("copied");
-      }, 2000);
-    }
-  </script>
+    </script>
 </body>
 </html>
